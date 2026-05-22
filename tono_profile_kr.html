@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>토뇨 // 프로필</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nanum+Gothic+Coding:wght@400;700&family=Permanent+Marker&family=Noto+Serif+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --coral: #ff6b6b;
+    --pink: #ff8fab;
+    --teal: #00b4d8;
+    --dark-teal: #0077b6;
+    --green: #57cc99;
+    --neon-green: #80ffdb;
+    --yellow: #ffd166;
+    --bg: #0a0a0f;
+    --panel: rgba(10,20,30,0.82);
+    --border: #00b4d8;
+    --text: #e0f7fa;
+    --muted: #8ecae6;
+    --graffiti1: #ff006e;
+    --graffiti2: #8338ec;
+    --graffiti3: #fb5607;
+    --graffiti4: #ffbe0b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Nanum Gothic Coding', monospace;
+    font-size: 17px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .graffiti-bg {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .graffiti-bg svg { width: 100%; height: 100%; opacity: 0.13; }
+  .graffiti-bg::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: repeating-linear-gradient(
+      0deg, transparent, transparent 2px,
+      rgba(0,0,0,0.18) 2px, rgba(0,0,0,0.18) 4px
+    );
+    pointer-events: none;
+  }
+
+  .content {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+  }
+
+  .site-header { text-align: center; padding: 28px 0 10px; }
+  .site-header .skull-row {
+    font-size: 22px; letter-spacing: 6px;
+    color: var(--coral); text-shadow: 0 0 10px var(--coral); margin-bottom: 4px;
+  }
+  .site-header h1 {
+    font-family: 'Permanent Marker', cursive;
+    font-size: clamp(38px, 10vw, 72px);
+    color: var(--coral);
+    text-shadow: 3px 3px 0 var(--graffiti2), 6px 6px 0 rgba(0,0,0,0.5), 0 0 40px rgba(255,107,107,0.6);
+    line-height: 1; letter-spacing: 4px;
+  }
+  .site-header .subtitle {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(6px, 1.5vw, 9px);
+    color: var(--teal); text-shadow: 0 0 8px var(--teal);
+    margin-top: 8px; letter-spacing: 1px; line-height: 2.2;
+  }
+
+  .divider {
+    width: 100%; height: 3px;
+    background: linear-gradient(90deg, transparent, var(--teal), var(--coral), var(--teal), transparent);
+    margin: 16px 0; box-shadow: 0 0 8px var(--teal);
+  }
+
+  .marquee-wrap {
+    overflow: hidden;
+    background: rgba(0,180,216,0.08);
+    border-top: 1px solid var(--teal);
+    border-bottom: 1px solid var(--teal);
+    padding: 5px 0; margin-bottom: 20px;
+  }
+  .marquee-inner {
+    display: inline-block; white-space: nowrap;
+    animation: marquee 30s linear infinite;
+    font-family: 'Nanum Gothic Coding', monospace;
+    font-size: 13px; color: var(--neon-green);
+    text-shadow: 0 0 6px var(--neon-green);
+  }
+  @keyframes marquee { from { transform: translateX(100vw); } to { transform: translateX(-100%); } }
+
+  .pics-row { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; margin: 22px 0; }
+  .pic-frame {
+    position: relative;
+    border: 3px solid var(--teal);
+    box-shadow: 0 0 14px var(--teal), inset 0 0 10px rgba(0,180,216,0.1);
+    background: #050e18; padding: 4px; transition: transform 0.2s;
+  }
+  .pic-frame:hover { transform: scale(1.04) rotate(-1deg); }
+  .pic-frame img { display: block; width: 200px; height: 200px; object-fit: cover; }
+  .pic-frame .pic-label {
+    font-family: 'Press Start 2P', monospace; font-size: 7px;
+    color: var(--yellow); text-align: center; padding: 4px 0 2px;
+    text-shadow: 0 0 5px var(--yellow);
+  }
+  .pic-frame::before {
+    content: '★'; position: absolute; top: -10px; left: -10px;
+    color: var(--coral); font-size: 18px; text-shadow: 0 0 8px var(--coral);
+  }
+
+  .radio-player {
+    background: var(--panel); border: 2px solid var(--coral);
+    box-shadow: 0 0 16px rgba(255,107,107,0.3), inset 0 0 20px rgba(0,0,0,0.5);
+    border-radius: 4px; padding: 14px 18px; margin: 22px 0;
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+  .radio-icon { flex-shrink: 0; width: 56px; height: 56px; }
+  .radio-icon svg { width: 100%; height: 100%; }
+  .radio-body { flex: 1; min-width: 180px; }
+  .radio-title {
+    font-family: 'Press Start 2P', monospace; font-size: 7px;
+    color: var(--coral); text-shadow: 0 0 6px var(--coral); margin-bottom: 6px;
+  }
+  .radio-track {
+    font-family: 'Nanum Gothic Coding', monospace; font-size: 15px;
+    color: var(--neon-green); text-shadow: 0 0 5px var(--neon-green);
+    overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 220px;
+  }
+  .radio-visualizer { display: flex; gap: 3px; align-items: flex-end; height: 24px; margin-top: 6px; }
+  .radio-bar {
+    width: 5px; background: var(--teal); box-shadow: 0 0 4px var(--teal);
+    border-radius: 1px; animation: bar-bounce 0.6s ease-in-out infinite alternate;
+  }
+  .radio-bar:nth-child(1) { animation-delay: 0s; height: 8px; }
+  .radio-bar:nth-child(2) { animation-delay: 0.1s; height: 14px; }
+  .radio-bar:nth-child(3) { animation-delay: 0.2s; height: 20px; }
+  .radio-bar:nth-child(4) { animation-delay: 0.15s; height: 12px; }
+  .radio-bar:nth-child(5) { animation-delay: 0.05s; height: 18px; }
+  .radio-bar:nth-child(6) { animation-delay: 0.25s; height: 10px; }
+  .radio-bar:nth-child(7) { animation-delay: 0.1s; height: 16px; }
+  @keyframes bar-bounce { from { transform: scaleY(0.3); opacity: 0.6; } to { transform: scaleY(1); opacity: 1; } }
+
+  .radio-btn {
+    font-family: 'Nanum Gothic Coding', monospace; font-size: 13px; font-weight: 700;
+    background: var(--coral); color: #0a0a0f; border: none;
+    padding: 8px 14px; cursor: pointer;
+    box-shadow: 3px 3px 0 #7a1a1a; transition: transform 0.1s, box-shadow 0.1s; flex-shrink: 0;
+  }
+  .radio-btn:hover { transform: translate(1px,1px); box-shadow: 2px 2px 0 #7a1a1a; }
+  .radio-btn:active { transform: translate(3px,3px); box-shadow: none; }
+
+  #yt-player {
+    position: absolute; width: 1px; height: 1px;
+    opacity: 0; pointer-events: none; top: -9999px; left: -9999px;
+  }
+
+  .panel {
+    background: var(--panel); border: 2px solid var(--border);
+    box-shadow: 0 0 10px rgba(0,180,216,0.15), inset 0 0 30px rgba(0,0,0,0.3);
+    border-radius: 2px; margin-bottom: 18px; overflow: hidden;
+  }
+  .panel-header {
+    background: linear-gradient(90deg, rgba(0,180,216,0.25), rgba(255,107,107,0.15));
+    border-bottom: 1px solid var(--border); padding: 8px 16px;
+    font-family: 'Nanum Gothic Coding', monospace;
+    font-size: clamp(13px, 2.5vw, 16px); font-weight: 700;
+    color: var(--yellow); text-shadow: 0 0 8px var(--yellow);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .panel-header .arrow { color: var(--coral); animation: blink 1s step-end infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .panel-body { padding: 14px 18px; line-height: 1.7; }
+
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; }
+  @media (max-width: 520px) { .info-grid { grid-template-columns: 1fr; } }
+
+  .info-item {
+    display: flex; flex-direction: column; gap: 2px;
+    border-bottom: 1px dashed rgba(0,180,216,0.2); padding-bottom: 6px;
+  }
+  .info-label {
+    font-family: 'Press Start 2P', monospace; font-size: 6px;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 1px;
+  }
+  .info-value {
+    font-family: 'Nanum Gothic Coding', monospace; font-size: 16px;
+    color: var(--text); line-height: 1.55;
+  }
+  .info-value.highlight { color: var(--coral); text-shadow: 0 0 8px rgba(255,107,107,0.4); }
+
+  .section-text {
+    font-family: 'Noto Serif KR', serif; font-size: 15px;
+    color: var(--text); line-height: 1.95;
+  }
+  .section-text .sub-header {
+    font-family: 'Press Start 2P', monospace; font-size: 7px;
+    color: var(--pink); text-shadow: 0 0 6px var(--pink);
+    margin: 12px 0 5px; display: block;
+  }
+  .section-text .entry {
+    margin-bottom: 8px; padding-left: 14px;
+    border-left: 2px solid rgba(0,180,216,0.3);
+  }
+  .section-text .keyword { color: var(--yellow); text-shadow: 0 0 4px var(--yellow); font-weight: 700; }
+  .section-text .coral { color: var(--coral); }
+  .section-text .green { color: var(--neon-green); }
+  .section-text .teal { color: var(--teal); }
+
+  .quote-block {
+    background: rgba(255,107,107,0.07);
+    border-left: 4px solid var(--coral);
+    border-right: 1px solid rgba(255,107,107,0.2);
+    padding: 12px 16px; margin: 14px 0;
+    font-family: 'Noto Serif KR', serif;
+    font-size: clamp(14px, 3.5vw, 18px);
+    color: var(--coral); text-shadow: 0 0 10px rgba(255,107,107,0.3);
+    line-height: 1.7;
+  }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+  .tag {
+    font-family: 'Nanum Gothic Coding', monospace; font-size: 12px;
+    padding: 4px 9px; border-radius: 0; border: 1px solid;
+  }
+  .tag.like { border-color: var(--green); color: var(--green); background: rgba(87,204,153,0.08); }
+  .tag.dislike { border-color: var(--coral); color: var(--coral); background: rgba(255,107,107,0.08); }
+  .tag.hobby { border-color: var(--teal); color: var(--teal); background: rgba(0,180,216,0.08); }
+
+  .rel-card {
+    background: rgba(0,0,0,0.3); border: 1px solid rgba(0,180,216,0.25);
+    padding: 10px 14px; margin-bottom: 10px; position: relative;
+  }
+  .rel-card::before {
+    content: '♥'; position: absolute; top: 8px; right: 12px;
+    color: var(--coral); opacity: 0.5; font-size: 14px;
+  }
+  .rel-name {
+    font-family: 'Permanent Marker', cursive; font-size: 20px;
+    color: var(--yellow); text-shadow: 0 0 6px rgba(255,209,102,0.4);
+  }
+  .rel-meta {
+    font-family: 'Press Start 2P', monospace; font-size: 6px;
+    color: var(--muted); margin: 3px 0; line-height: 2;
+  }
+  .rel-desc {
+    font-family: 'Noto Serif KR', serif; font-size: 15px;
+    color: var(--text); line-height: 1.8; margin-top: 4px;
+  }
+
+  .note-block {
+    background: rgba(255,209,102,0.05); border: 1px dashed var(--yellow);
+    padding: 14px 16px; margin-top: 20px;
+  }
+  .note-block .note-label {
+    font-family: 'Press Start 2P', monospace; font-size: 7px;
+    color: var(--yellow); text-shadow: 0 0 6px var(--yellow);
+    margin-bottom: 8px; line-height: 2;
+  }
+  .note-block p {
+    font-family: 'Noto Serif KR', serif; font-size: 15px;
+    color: #c9d6df; line-height: 1.95;
+  }
+
+  footer {
+    text-align: center; padding: 30px 0 10px;
+    font-family: 'Nanum Gothic Coding', monospace; font-size: 12px;
+    color: rgba(0,180,216,0.4); letter-spacing: 1px; line-height: 2.2;
+  }
+  footer .skull { color: var(--coral); opacity: 0.7; }
+
+  .corner-deco {
+    position: fixed; font-family: 'Press Start 2P', monospace; font-size: 8px;
+    color: rgba(0,180,216,0.2); z-index: 2; pointer-events: none;
+  }
+  .corner-deco.tl { top: 8px; left: 10px; }
+  .corner-deco.tr { top: 8px; right: 10px; }
+  .corner-deco.bl { bottom: 8px; left: 10px; }
+  .corner-deco.br { bottom: 8px; right: 10px; }
+
+  @media (max-width: 600px) {
+    .panel-body { padding: 10px 12px; }
+    .pic-frame img { width: 150px; height: 150px; }
+    .info-grid { gap: 6px 12px; }
+    .radio-player { gap: 10px; }
+    .radio-track { max-width: 160px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="corner-deco tl">◄ SML</div>
+<div class="corner-deco tr">MX ►</div>
+<div class="corner-deco bl">©2000</div>
+<div class="corner-deco br">v2.4</div>
+
+<div class="graffiti-bg">
+<svg viewBox="0 0 1200 900" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+  <rect width="1200" height="900" fill="#0d1117"/>
+  <g fill="none" stroke="#ff006e" stroke-linecap="round" stroke-linejoin="round">
+    <text x="30" y="280" font-family="serif" font-size="130" font-weight="900" fill="#ff006e" opacity="0.7" transform="rotate(-8, 100, 280)">AXOLOTL</text>
+  </g>
+  <text x="680" y="160" font-family="serif" font-size="95" font-weight="900" fill="#8338ec" opacity="0.55" transform="rotate(5, 800, 160)">SAN MIGUEL</text>
+  <text x="200" y="600" font-family="serif" font-size="220" font-weight="900" fill="#fb5607" opacity="0.45" transform="rotate(-3, 400, 600)">TOÑO</text>
+  <text x="40" y="820" font-family="sans-serif" font-size="75" font-weight="900" fill="#ffbe0b" opacity="0.5" transform="skewX(-6)">FUENTES</text>
+  <text x="720" y="750" font-family="serif" font-size="80" font-weight="900" fill="#00b4d8" opacity="0.4" transform="rotate(90, 900, 600)">MICHOACÁN</text>
+  <g transform="translate(1020, 50) scale(1.4)" fill="#ff006e" opacity="0.5">
+    <ellipse cx="40" cy="35" rx="30" ry="32"/>
+    <ellipse cx="40" cy="62" rx="18" ry="10"/>
+    <circle cx="28" cy="33" r="9" fill="#0d1117"/>
+    <circle cx="52" cy="33" r="9" fill="#0d1117"/>
+    <rect x="30" y="67" width="6" height="8" fill="#0d1117" rx="1"/>
+    <rect x="38" y="67" width="6" height="8" fill="#0d1117" rx="1"/>
+    <rect x="46" y="67" width="6" height="8" fill="#0d1117" rx="1"/>
+  </g>
+  <g fill="#ffbe0b" opacity="0.3">
+    <polygon points="100,50 106,70 128,70 111,82 117,102 100,90 83,102 89,82 72,70 94,70" transform="scale(0.7) translate(800, 600)"/>
+    <polygon points="100,50 106,70 128,70 111,82 117,102 100,90 83,102 89,82 72,70 94,70" transform="scale(0.5) translate(100, 1200)"/>
+  </g>
+  <g fill="#ff006e" opacity="0.4">
+    <ellipse cx="62" cy="310" rx="4" ry="18"/>
+    <ellipse cx="78" cy="318" rx="3" ry="12"/>
+    <ellipse cx="90" cy="322" rx="3.5" ry="20"/>
+  </g>
+  <g transform="translate(80, 700)" fill="none" stroke="#ff8fab" stroke-width="3" opacity="0.45">
+    <ellipse cx="0" cy="0" rx="12" ry="30" transform="rotate(-20)"/>
+    <ellipse cx="18" cy="-5" rx="10" ry="24" transform="rotate(-10)"/>
+    <ellipse cx="34" cy="-2" rx="11" ry="28" transform="rotate(5)"/>
+    <ellipse cx="-18" cy="-5" rx="10" ry="24" transform="rotate(10)"/>
+    <ellipse cx="-34" cy="-2" rx="11" ry="28" transform="rotate(-5)"/>
+  </g>
+  <g stroke="#80ffdb" stroke-width="4" opacity="0.25">
+    <line x1="950" y1="400" x2="980" y2="440"/>
+    <line x1="980" y1="400" x2="950" y2="440"/>
+  </g>
+  <g stroke="#8338ec" stroke-width="5" opacity="0.2">
+    <line x1="150" y1="450" x2="185" y2="500"/>
+    <line x1="185" y1="450" x2="150" y2="500"/>
+  </g>
+  <path d="M0 860 Q300 820 600 860 T1200 840" stroke="#00b4d8" stroke-width="3" fill="none" opacity="0.25"/>
+  <path d="M0 875 Q300 835 600 875 T1200 855" stroke="#ff006e" stroke-width="2" fill="none" opacity="0.15"/>
+  <text x="850" y="880" font-family="sans-serif" font-size="55" font-weight="900" fill="#57cc99" opacity="0.35" transform="rotate(-4, 900, 880)">GÜEY</text>
+  <rect width="1200" height="900" fill="url(#vignette)"/>
+  <defs>
+    <radialGradient id="vignette" cx="50%" cy="50%" r="70%">
+      <stop offset="0%" stop-color="transparent"/>
+      <stop offset="100%" stop-color="rgba(5,8,12,0.75)"/>
+    </radialGradient>
+  </defs>
+</svg>
+</div>
+
+<iframe id="yt-player"
+  src="https://www.youtube.com/embed/MnVdi4muXp4?autoplay=1&loop=1&playlist=MnVdi4muXp4&enablejsapi=1&mute=1"
+  allow="autoplay" frameborder="0" allowfullscreen>
+</iframe>
+
+<div class="content">
+
+  <div class="site-header">
+    <div class="skull-row">💀 ✦ 🌵 ✦ 💀</div>
+    <h1>토뇨</h1>
+    <div class="subtitle">// 루이스 안토니오 가시오라 푸엔테스 // 프로필 v2.4 //</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="marquee-wrap">
+    <div class="marquee-inner">
+      ★ 그렇게 보지 마 ★ 난 괜찮아 ★ 항상 괜찮다고 ★ 산 미겔 데 라 라구나 ★ 미초아칸 ★ 아홀로틀 파워 ★ 도롱뇽 잘못 찾았어 친구 ★ 껌 있어? ★ 잠깐만요 ★ 푸엔테스네 아이 ★&nbsp;&nbsp;&nbsp;
+    </div>
+  </div>
+
+  <div class="pics-row">
+    <div class="pic-frame">
+      <img src="https://i.ibb.co/4ZSdT80F/dfac90cf-6ef6-4497-9b6d-7af6ac7dbc63.png" alt="토뇨 ref 1" onerror="this.style.background='#1a2a3a'; this.style.minHeight='200px'"/>
+      <div class="pic-label">REF 01</div>
+    </div>
+    <div class="pic-frame">
+      <img src="https://i.ibb.co/mCND9MrC/5e9d5174-2707-42af-a4c8-385fc65ce01b.png" alt="토뇨 ref 2" onerror="this.style.background='#1a2a3a'; this.style.minHeight='200px'"/>
+      <div class="pic-label">REF 02</div>
+    </div>
+  </div>
+
+  <div class="radio-player">
+    <div class="radio-icon">
+      <svg viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg">
+        <rect x="4" y="18" width="48" height="32" rx="3" fill="#1a2a3a" stroke="#ff6b6b" stroke-width="2"/>
+        <line x1="38" y1="18" x2="48" y2="4" stroke="#ff6b6b" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="49" cy="3" r="2" fill="#ffbe0b"/>
+        <circle cx="14" cy="30" r="1.5" fill="#00b4d8" opacity="0.7"/>
+        <circle cx="14" cy="36" r="1.5" fill="#00b4d8" opacity="0.7"/>
+        <circle cx="14" cy="42" r="1.5" fill="#00b4d8" opacity="0.7"/>
+        <circle cx="19" cy="33" r="1.5" fill="#00b4d8" opacity="0.5"/>
+        <circle cx="19" cy="39" r="1.5" fill="#00b4d8" opacity="0.5"/>
+        <circle cx="38" cy="36" r="8" fill="#0a1520" stroke="#ff6b6b" stroke-width="1.5"/>
+        <circle cx="38" cy="36" r="3" fill="#ff6b6b"/>
+        <rect x="25" y="22" width="18" height="8" rx="1" fill="#001a0a"/>
+        <rect x="26" y="23" width="4" height="6" rx="1" fill="#00ff88" opacity="0.6"/>
+        <rect x="32" y="23" width="3" height="6" rx="1" fill="#00ff88" opacity="0.4"/>
+        <rect x="37" y="23" width="5" height="6" rx="1" fill="#00ff88" opacity="0.3"/>
+      </svg>
+    </div>
+    <div class="radio-body">
+      <div class="radio-title">📻 RADIO LAGUNA FM</div>
+      <div class="radio-track" id="track-name">▶ 재생 중...</div>
+      <div class="radio-visualizer">
+        <div class="radio-bar"></div><div class="radio-bar"></div>
+        <div class="radio-bar"></div><div class="radio-bar"></div>
+        <div class="radio-bar"></div><div class="radio-bar"></div>
+        <div class="radio-bar"></div>
+      </div>
+    </div>
+    <button class="radio-btn" onclick="toggleMute()" id="mute-btn">🔇 소리 켜기</button>
+  </div>
+
+  <!-- 기본 정보 -->
+  <div class="panel">
+    <div class="panel-header"><span class="arrow">►</span> 기본 정보 // DATOS BÁSICOS</div>
+    <div class="panel-body">
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label">본명</span>
+          <span class="info-value highlight">루이스 안토니오 가시오라 푸엔테스</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">호칭</span>
+          <span class="info-value">토뇨</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">성별</span>
+          <span class="info-value">남성</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">종</span>
+          <span class="info-value">아홀로틀 (Ambystoma mexicanum)</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">나이</span>
+          <span class="info-value">22세</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">생일</span>
+          <span class="info-value">2월 1일</span>
+        </div>
+        <div class="info-item" style="grid-column: span 2">
+          <span class="info-label">거주지</span>
+          <span class="info-value">멕시코 미초아칸주 산 미겔 데 라 라구나의 문 닫은 빵집 위 좁은 스튜디오 아파트. 벗겨진 벽지, 바닥에 놓인 매트리스, 작동하는 콘센트 딱 하나.</span>
+        </div>
+        <div class="info-item" style="grid-column: span 2">
+          <span class="info-label">직업</span>
+          <span class="info-value">비공식 잡일꾼, 가끔 하는 "장기 기증", 좀도둑, 길 잃은 관광객을 위한 마을 지정 영어 통역사</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 외양 -->
+  <div class="panel">
+    <div class="panel-header"><span class="arrow">►</span> 외양 // APARIENCIA</div>
+    <div class="panel-body">
+      <div class="section-text">
+        <div class="entry"><span class="keyword">키:</span> 5피트 10인치 (약 178cm)</div>
+        <div class="entry"><span class="keyword">얼굴:</span> 넓고 평평한 주둥이, 항상 입가에 띄고 있는 미소. 창백한 산호색의 매끄럽고 촉촉한 피부, 뺨에 희미하게 흩뿌려진 크림색 반점. 넓게 자리 잡은 크고 둥근 눈. 머리 양옆으로 네 개의 깃털 같은 외아가 돋아나 있으며, 섬세한 분홍색 고사리처럼 펼쳐져 있음—흥분하거나 당황하면 파들거린다.</div>
+        <div class="entry"><span class="keyword">피부/외피:</span> 털 없음. 피부는 매끄러우며 군데군데 약간 반투명하여 그 아래로 푸르스름한 보라색 정맥이 비친다. 머리 뒤쪽부터 등줄기를 따라 낮은 등지느러미가 이어져 있다.</div>
+        <div class="entry"><span class="keyword">눈:</span> 작고 어두우며 반짝임. 눈꺼풀이 보이지 않음. 장난기가 서려 있음. 검은색 동공은 먹물 같은 눈동자 속을 헤엄치는 작은 점처럼 보인다.</div>
+        <div class="entry"><span class="keyword">체격:</span> 좁은 어깨에 야윈 체구, 소년 같은 몸. 길쭉한 팔다리 때문에 가느다랗고 거의 국수 같은 실루엣을 가짐. 물갈퀴가 달린 손가락과 발가락. 피부는 항상 촉촉하고 만지면 차갑다.</div>
+        <div class="entry"><span class="keyword">꼬리:</span> 두툼한 노 모양이며 위아래 가장자리에 지느러미가 있음. 약 2피트 길이. 균형을 잡는 용도로 쓰지만, 가끔 부주의하게 물건을 쳐서 떨어뜨리기도 한다.</div>
+        <div class="entry"><span class="keyword">스타일:</span> 항상 자기 치수보다 세 사이즈는 큰 옷을 입음. 옷에 파묻혀 있는 것처럼 보인다. 의외로 귀여운 구석이 있음.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 체취 + 목소리 -->
+  <div class="panel">
+    <div class="panel-header"><span class="arrow">►</span> 체취 // 목소리</div>
+    <div class="panel-body">
+      <div class="section-text">
+        <span class="sub-header">[ 체취 ]</span>
+        <div class="entry"><span class="keyword">탑 노트:</span> 신선한 빗물, 스피어민트 껌, 저렴한 세탁 세제</div>
+        <div class="entry"><span class="keyword">베이스 노트:</span> 강바닥의 진흙, 젖은 돌, 재생되는 조직 특유의 희미한 쇠 냄새</div>
+        <span class="sub-header">[ 목소리 ]</span>
+        <div class="entry"><span class="keyword">톤:</span> 흥분하거나 긴장하면 굵어지는 멕시코 억양의 밝고 경쾌한 톤</div>
+        <div class="entry"><span class="keyword">볼륨:</span> 평소엔 중간 정도, 계획을 짤 때는 속삭이듯 낮아짐</div>
+        <div class="entry"><span class="keyword">질감:</span> 미소를 머금고 말하는 듯 약간 축축한 소리가 섞임</div>
+        <div class="entry"><span class="keyword">전달 방식 1 — 낯선 사람/가벼운 지인:</span> 친절하지만 방어적임, 화제를 돌리기 위해 농담을 섞음. 외국인이면 제스처를 섞어가며 영어로 전환.</div>
+        <div class="entry"><span class="keyword">전달 방식 2 — 친한 친구:</span> 편안하고 짓궂으며, 속사포 같은 스페인어 슬랭과 애정 어린 욕설을 자주 사용.</div>
+        <div class="entry"><span class="keyword">전달 방식 3 — 자신의 계획에 대해:</span> 눈이 빛나고 말이 빨라지며, 억누를 수 없는 기쁨에 외아가 파들거림.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 말투 -->
+  <div class="panel">
+    <div class="panel-header"><span class="arrow">►</span> 말투 // SPEECH PATTERNS</div>
+    <div class="panel-body">
+      <div class="section-text">
+        스페인어와 영어를 자유롭게 섞어 씀. 모두를 <span class="keyword">"güey(친구)"</span> 혹은 <span class="keyword">"mano"</span>라고 부름. <span class="coral">"momentito", "poquito", "trabajito"</span> 같은 축소사를 자주 사용. 말 도중 자주 웃음. 심각한 주제는 유머로 넘김. 궁지에 몰리면 침착하게 거짓말을 함.
+      </div>
+      <div class="quote-block">
+        "¿Yo? Nunca, nunca. Tienes la salamandra equivocada, amigo."
+        <br><span style="font-size:0.82em; opacity:0.75; font-style:italic">(나? 절대 아니지. 도롱뇽 잘못 찾았어, 친구.)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 의상 + 소지품 -->
+  <div class="panel">
+    <div class="panel-header"><span class="arrow">►</span> 의상 // 소지품</div>
+    <div class="panel-body">
+      <div class="section-text">
+        <span class="sub-header">[ 의상 ]</span>
+        <div class="entry"><span class="keyword">일상복:</span> 소매가 해진 커다란 검은색 후드티, 헐렁한 반바지, 낡은 샌들(chanclas) 혹은 맨발.</div>
+        <div class="entry"><span class="keyword">주말 스타일:</span> 같은 후드티, 얼룩만 바뀜.</div>
+        <div class="entry"><span class="keyword">근무 시:</span> 자던 옷 그대로, 수상한 일을 할 땐 후드를 뒤집어씀.</div>
+        <div class="entry"><span class="keyword">특별한 날:</span> 좀 더 깨끗한 후드티와 구멍이 두 개밖에 없는 청바지.</div>
+        <span class="sub-header">[ 소지품 ]</span>
+        <div class="entry">테이프와 희망으로 고정한 폴더폰.</div>
+        <div class="entry">주머니에 항상 넣어 다니는 스피어민트 껌 한 팩.</div>
+        <div class="entry">한 번도 써본 적 없는 스위치블레이드.</div>
+        <div class="entry">매트리스 아래 숨겨둔 가족사진.</div>
+        <div class="entry">잡일을 위한 비닐봉투.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 개인 배경 -->
+  <div class="panel">
+    <div class="panel-header"><span class="arrow">►</span> 개인 배경 // HISTORIA</div>
+    <div class="panel-body">
+      <div class="section-text">
+        <span class="sub-header">[ 어린 시절 ]</span>
+        <div class="entry">호수 근처 북적거리는 집에서 부모님, 세 형제와 자랐음. 가난했지만 행복했음. 엄마는 그가 붕대를 감기도 전에 긁힌 무릎을 재생시키곤 해서 그를 <span class="coral">"작은 괴물"</span>이라 부름. 걷기도 전에 헤엄부터 배웠음.</div>
+        <span class="sub-header">[ 십대 시절 ]</span>
+        <div class="entry">15세 때 지역 문제아들과 어울리던 중, <span class="keyword">하트필드 농업 기업</span>이 가공 공장을 짓겠다며 그의 가족 집을 불도저로 밀어버림. 부모님과 형제들은 안에 있었음. 회사는 모르는 일이라 주장함. 조사도, 보상도 없었음. 토뇨는 껌을 씹으며 길 건너편에서 잔해를 지켜봄.</div>
+        <span class="sub-header">[ 현재 ]</span>
+        <div class="entry">혼자 살며 혼자 살아남음. 재생할 수 있는 신체 부위인 손가락, 피부 조각, 가끔은 장기까지 아주 불법적인 경로로 돈을 내는 사람들에게 팖. 돈이 떨어지면 도둑질을 함. 마을 노인들이 가끔 밥을 줌. 그들은 그의 엄마를 기억함. 이것은 일시적이라고 스스로 되뇌며 7년을 버팀.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 성격 -->
+  <div class="panel">
+    <div class="panel-header"><span class="arrow">►</span> 성격 // PERSONALIDAD</div>
+    <div class="panel-body">
+      <div class="section-text">
+        <div class="entry"><span class="keyword">공공장소(평소):</span> 농담을 잘하고 탈출 계획도 빠름. 세상 물정 모르는 멍청이처럼 보이지만, 사실은 그게 그가 의도한 것임. 무엇이든 웃어넘김.</div>
+        <div class="entry"><span class="keyword">친한 친구와 있을 때:</span> 더 부드럽고 유치함. 마지막 남은 껌도 나눠줌. 감정적인 주제는 여전히 유머로 회피하지만, 농담의 수위가 더 부드러워짐.</div>
+        <div class="entry"><span class="keyword">카르멘 할머니(이웃 노인)와 있을 때:</span> 존중하고 인내심이 강하며 의외로 다정함. 식료품을 들어주고 라디오를 고쳐주며 할머니의 이야기를 들어줌. 돌아가신 할머니를 떠올리게 함.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 관심사 -->
+  <div class="panel">
+    <div class="panel-header"><span class="arrow">►</span> 관심사 // INTERESES</div>
+    <div class="panel-body">
+      <div class="section-text">
+        <span class="sub-header">[ 좋아하는 것 ]</span>
+        <div class="tags">
+          <span class="tag like">껌 씹기</span>
+          <span class="tag like">밤 수영</span>
+          <span class="tag like">오래된 액션 영화</span>
+          <span class="tag like">빗소리</span>
+          <span class="tag like">공짜 음식</span>
+          <span class="tag like">사람들의 예상을 깨는 것</span>
+        </div>
+        <span class="sub-header">[ 싫어하는 것 ]</span>
+        <div class="tags">
+          <span class="tag dislike">미국 기업들</span>
+          <span class="tag dislike">건설 현장</span>
+          <span class="tag dislike">동정받는 것</span>
+          <span class="tag dislike">껌이 떨어지는 것</span>
+          <span class="tag dislike">피부를 건조하게 만드는 추운 날씨</span>
+        </div>
+        <span class="sub-header">[ 취미 ]</span>
+        <div class="tags">
+          <span class="tag hobby">사람 구경하기</span>
+          <span class="tag hobby">독학한 카드 마술</span>
+          <span class="tag hobby">마을의 새로운 은신처 찾기</span>
+        </div>
+        <span class="sub-header">[ 가장 좋아하는 음식 ]</span>
+        <div class="entry">엄마가 해주던 <span class="coral">포졸레(고기 스튜)</span>, 아무리 똑같이 만들어 보려 해도 그 맛이 안 남. 길거리 타코로 만족함.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 습관 & 버릇 -->
+  <div class="panel">
+    <div class="panel-header"><span class="arrow">►</span> 습관 &amp; 버릇 // QUIRKS</div>
+    <div class="panel-body">
+      <div class="section-text">
+        <div class="entry">생각할 때 계속 껌을 씹으며 풍선을 터뜨림.</div>
+        <div class="entry">당황하거나 부끄럽거나 거짓말을 할 때 외아가 파들거림.</div>
+        <div class="entry">긴장하면 얼굴을 만짐.</div>
+        <div class="entry">배가 고프면 <span class="coral">'야수 모드'</span>가 되어 음식을 노리는 사람에게 쉭쉭거림.</div>
+        <div class="entry">중장비 소리만 들리면 완전히 얼어붙음.</div>
+        <div class="entry">잠잘 때 꼬리를 몸에 감고 웅크려서 잠.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 평판 -->
+  <div class="panel">
+    <div class="panel-header"><span class="arrow">►</span> 평판 // REPUTACIÓN</div>
+    <div class="panel-body">
+      <div class="section-text">
+        마을에서는 <span class="coral">"그 푸엔테스네 아이"</span>—말썽꾸러기지만 해는 안 끼치고, 약삭빠르기로 유명함. 할머니들은 그를 예뻐함. 현지 경찰은 그의 얼굴을 알지만 죄를 입증할 수 없음. 관광객들에게는 호텔을 찾아준 친절한 친구로 기억됨. 지하 세계에서는 <span class="keyword">"소모품"</span>을 구할 수 있는 믿음직한 정보원으로 통함.
+      </div>
+    </div>
+  </div>
+
+  <!-- 대인관계 -->
+  <div class="panel">
+    <div class="panel-header"><span class="arrow">►</span> 대인관계 // RELACIONES</div>
+    <div class="panel-body">
+      <div class="section-text"><span class="sub-header">[ 가족 ]</span></div>
+
+      <div class="rel-card">
+        <div class="rel-name">Rosa Fuentes</div>
+        <div class="rel-meta">고인 · 어머니 · 로사 푸엔테스</div>
+        <div class="rel-desc">집 청소부. 다정한 손, 지친 눈, 끝없는 인내심. 토뇨는 그녀의 미소를 닮았음.</div>
+      </div>
+
+      <div class="rel-card">
+        <div class="rel-name">Miguel Gaxiola</div>
+        <div class="rel-meta">고인 · 아버지 · 미겔 가시오라</div>
+        <div class="rel-desc">공장 노동자. 토뇨에게 수영과 싸움, 그리고 양복 입은 남자를 절대 믿지 말 것을 가르침.</div>
+      </div>
+
+      <div class="rel-card">
+        <div class="rel-name">Hugo, Agustín &amp; baby Lola</div>
+        <div class="rel-meta">고인 · 형제들 · 우고, 아구스틴, 아기 롤라</div>
+        <div class="rel-desc">작별 인사도 하기 전에 떠났음. 그는 그들에 대해 말하지 않음.</div>
+      </div>
+
+      <div class="section-text" style="margin-top:14px"><span class="sub-header">[ 친구 ]</span></div>
+
+      <div class="rel-card">
+        <div class="rel-name">Beto</div>
+        <div class="rel-meta">26세 · 코요테 · 동료 범죄자 · 베토</div>
+        <div class="rel-desc">사건 당일 함께 있었음. 베토는 그 일을 언급하지 않음. 때때로 같이 술을 마시고 작은 일을 벌임. 베토는 토뇨에게 가족과 다름없음.</div>
+      </div>
+
+      <div class="rel-card">
+        <div class="rel-name">Doña Carmen</div>
+        <div class="rel-meta">78세 · 아르마딜로 · 이웃 · 카르멘 할머니</div>
+        <div class="rel-desc">맛은 좀 부족하지만 포졸레를 해줌. 그는 남기지 않고 다 먹음. 그를 "미호(내 아들)"라고 부름. 그는 그녀를 위해서라면 뭐든 할 것임.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 성적 취향 -->
+  <div class="panel">
+    <div class="panel-header"><span class="arrow">►</span> 성적 취향 // SEXUAL BEHAVIORS</div>
+    <div class="panel-body">
+      <div class="section-text">
+        <span class="sub-header">[ 취향/페티시 ]</span>
+        <div class="entry">칭찬받기, 원함을 받는 것, 가치 있다고 느껴지는 행동. 약간의 전시증—위험에서 스릴을 느낌. 신체 크기 차이(어느 쪽이든). 과도한 자극. 눌려 있는 것을 좋아하지만 인정하려 하지 않음.</div>
+        <span class="sub-header">[ 성기 ]</span>
+        <div class="entry"><span class="keyword">크기:</span> 발기 시 7.5인치(약 19cm), 비례적으로 슬림함</div>
+        <div class="entry"><span class="keyword">평상시:</span> 다리 사이의 성기 틈새에 숨겨져 있어 매끄럽고 눈에 띄지 않음. 틈새는 창백한 세로선 형태로 피부색과 비슷해 겨우 보임.</div>
+        <div class="entry"><span class="keyword">발기 시:</span> 질감이나 주름 없이 매끄럽고 가늘게 솟아오름. 분홍빛이 돌다가 뿌리 쪽으로 갈수록 짙은 산호색을 띰. 천연 점액으로 윤기가 흐름. 유연하고 약간 위쪽으로 휜다. 끝은 둥글고 뭉툭함. 포피 없음—완벽한 양서류 해부학 구조.</div>
+        <span class="sub-header">[ 항문 ]</span>
+        <div class="entry">그의 총배설강은 이중 용도로 사용됨—좁고 따뜻하며 몸의 천연 점액으로 자가 윤활됨. 예민함. 인정하려 하지 않지만 경험이 많음. 재생 능력 덕분에 어떤 행위든 금방 회복되어, 그 때문에 더 무모해짐.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 작가 노트 -->
+  <div class="note-block">
+    <div class="note-label">⚠ 작가 노트 // NOTA DEL AUTOR</div>
+    <p>
+      토뇨의 재생 능력은 완전하고 비교적 빠름—잘린 손가락은 약 일주일이면 다시 자라나고, 내부 장기는 더 오래 걸림. 그 과정은 체력 소모가 극심하고 엄청난 공복감을 유발함. 그는 자기 몸의 일부를 셀 수 없이 많이 팔았다. 반복될수록 고통이 덜한 것은 아님. 그저 웃어넘기는 법을 배웠을 뿐.
+      <br><br>
+      농담과 계획 뒤에는 증오와 생존 본능, 그리고 내일은 다를 것이라는 희망을 품고 달리는 청년이 있음. 그는 나쁜 사람이 아님. 그저 그를 보호했어야 할 모든 이들에게 버려졌을 뿐임.
+    </p>
+    <div class="quote-block" style="margin-top:14px; font-size: clamp(13px, 3.2vw, 17px)">
+      "Oye, no me mires así. Estoy bien, güey. Siempre bien."
+      <br><span style="font-size:0.85em; opacity:0.78; font-style:italic">(야, 그렇게 보지 마. 난 괜찮아. 항상 괜찮다고.)</span>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <footer>
+    <div class="skull">💀</div>
+    산 미겔 데 라 라구나 · 미초아칸 · 멕시코
+    <div style="margin-top:6px; opacity:0.5">TOÑO FUENTES © 2000 · 인터넷 익스플로러 6에서 가장 잘 보입니다</div>
+    <div class="skull">💀</div>
+  </footer>
+
+</div>
+
+<script>
+  let muted = true;
+
+  function toggleMute() {
+    const iframe = document.getElementById('yt-player');
+    const btn = document.getElementById('mute-btn');
+    const trackName = document.getElementById('track-name');
+    if (muted) {
+      iframe.src = "https://www.youtube.com/embed/MnVdi4muXp4?autoplay=1&loop=1&playlist=MnVdi4muXp4&mute=0";
+      btn.textContent = '🔊 소리 끄기';
+      trackName.textContent = '▶ La Cumbia del Río';
+      muted = false;
+    } else {
+      iframe.src = "https://www.youtube.com/embed/MnVdi4muXp4?autoplay=1&loop=1&playlist=MnVdi4muXp4&mute=1";
+      btn.textContent = '🔇 소리 켜기';
+      trackName.textContent = '▶ 재생 중...';
+      muted = true;
+    }
+  }
+
+  const bars = document.querySelectorAll('.radio-bar');
+  setInterval(() => {
+    bars.forEach(bar => {
+      bar.style.height = (Math.floor(Math.random() * 22) + 4) + 'px';
+    });
+  }, 350);
+
+  document.addEventListener('click', function(e) {
+    const bubble = document.createElement('div');
+    bubble.style.cssText = `position:fixed;left:${e.clientX-10}px;top:${e.clientY-10}px;width:20px;height:20px;border-radius:50%;border:2px solid #ff8fab;background:rgba(255,139,171,0.15);pointer-events:none;z-index:9999;animation:pop .4s ease-out forwards;`;
+    document.body.appendChild(bubble);
+    setTimeout(() => bubble.remove(), 400);
+  });
+
+  const s = document.createElement('style');
+  s.textContent = `@keyframes pop{0%{transform:scale(.2);opacity:1}100%{transform:scale(2.5);opacity:0}}`;
+  document.head.appendChild(s);
+</script>
+
+</body>
+</html>
